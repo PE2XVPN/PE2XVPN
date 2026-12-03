@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13071f">
+<title>Петух VPN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#13071f; --surface:#1e0f33; --line:#3b2262; --accent:#8b5cf6; --accent-2:#c084fc;
+  --text:#f4ecff; --muted:#a898c8; --ok:#4ade80; --err:#fb7185;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(120% 60% at 50% -10%,#3a1670 0%,transparent 60%),var(--bg);
+  background-repeat:no-repeat}
+main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:20px 16px 150px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo{width:48px;height:48px;border-radius:14px;object-fit:cover;display:block;
+  box-shadow:0 6px 24px rgba(139,92,246,.45)}
+.brand b{font-family:"Unbounded",system-ui,sans-serif;font-weight:700;font-size:18px}
+h1{font-family:"Unbounded",system-ui,sans-serif;font-weight:700;font-size:26px;line-height:1.2;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 24px;line-height:1.5}
+.plans{display:grid;gap:12px;border:0;padding:0;margin:0}
+.plan{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;
+  padding:16px;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);
+  transition:border-color .15s,box-shadow .15s,transform .15s}
+.plan:active{transform:scale(.985)}
+.plan:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.plan[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 30px rgba(139,92,246,.35);
+  background:linear-gradient(160deg,#2b1550,var(--surface))}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.plan[aria-checked="true"] .dot{border-color:var(--accent-2)}
+.plan[aria-checked="true"] .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent-2)}
+.info{flex:1;min-width:0}
+.days{font-weight:600;font-size:17px}
+.per{color:var(--muted);font-size:13px;margin-top:2px}
+.price{font-family:"Unbounded",system-ui,sans-serif;font-weight:500;font-size:19px;white-space:nowrap}
+.price-col{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.old{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;white-space:nowrap}
+.old s{text-decoration-thickness:1.5px}
+.off{padding:2px 7px;border-radius:8px;font-size:12px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--accent),#a855f7)}
+.tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;
+  background:rgba(192,132,252,.18);color:var(--accent-2);vertical-align:2px}
+.perks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px;color:var(--muted);font-size:14px}
+.perks li::before{content:"✓";color:var(--accent-2);font-weight:700;margin-right:10px}
+.fx{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(64px)}
+.o1{width:260px;height:260px;left:-100px;top:32%;background:rgba(139,92,246,.35)}
+.o2{width:300px;height:300px;right:-130px;top:64%;background:rgba(192,38,211,.22)}
+.cube{position:absolute;border-radius:7px;border:1px solid rgba(192,132,252,.4);
+  background:linear-gradient(135deg,rgba(192,132,252,.45),rgba(91,33,182,.2));
+  animation:fl 8s ease-in-out infinite;transform:rotate(var(--r))}
+@keyframes fl{50%{transform:translateY(-18px) rotate(calc(var(--r) + 14deg))}}
+.bolt{position:absolute;width:54px;fill:var(--accent-2);opacity:.3;filter:drop-shadow(0 0 10px var(--accent-2))}
+.hero-art{position:relative;width:116px;height:116px;margin:10px auto 22px}
+.ring{position:absolute;inset:0;border-radius:30px;border:2px solid var(--accent-2);opacity:0;
+  animation:ring 3.2s ease-out infinite}
+.r2{animation-delay:1.6s}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.75);opacity:0}}
+.hero h1{background:linear-gradient(120deg,#fff 15%,var(--accent-2) 60%,#a78bfa);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-logo{animation:bob 4.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.promo{animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 24px rgba(139,92,246,.6)}}
+.plan[aria-checked="true"]{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 1px var(--accent),0 12px 40px rgba(168,85,247,.6)}}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#e9d5ff;opacity:0;
+  animation:tw 3.5s ease-in-out infinite}
+@keyframes tw{50%{opacity:.9;transform:scale(1.7)}}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.cf{position:fixed;top:-14px;z-index:20;width:8px;height:12px;border-radius:2px;pointer-events:none;
+  animation:cfall var(--d) ease-in forwards}
+@keyframes cfall{to{transform:translate3d(var(--x),105vh,0) rotate(var(--rot))}}
+.hero{text-align:center;padding-top:6px}
+.hero-logo{position:relative;z-index:1;display:block;width:116px;height:116px;margin:0;border-radius:30px;object-fit:cover;
+  box-shadow:0 0 0 2px rgba(192,132,252,.5),0 16px 50px rgba(139,92,246,.65)}
+.hero h1{font-size:24px}
+.promo{display:inline-block;margin:0 0 26px;padding:10px 16px;border-radius:14px;font-weight:600;
+  border:1.5px dashed var(--accent);background:rgba(139,92,246,.14)}
+.feats{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:16px;text-align:left}
+.feats li{display:grid;grid-template-columns:46px 1fr;column-gap:14px;align-items:center}
+.ico{grid-row:1 / span 2;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(139,92,246,.4),rgba(139,92,246,.1));border:1px solid var(--line);
+  box-shadow:0 6px 18px rgba(139,92,246,.25)}
+.ico svg{width:24px;height:24px;fill:none;stroke:var(--accent-2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feats b{font-size:16px}
+.feats span{color:var(--muted);font-size:14px;line-height:1.4}
+.h2{font-family:"Unbounded",system-ui,sans-serif;font-weight:500;font-size:17px;margin:0 0 14px;text-align:left}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px;text-align:left}
+.steps li{counter-increment:s;display:flex;align-items:center;gap:12px}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;
+  place-items:center;font-weight:700;font-size:14px;background:linear-gradient(135deg,var(--accent),#a855f7)}
+.faq{display:grid;gap:10px;text-align:left}
+.faq-h{margin-top:32px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 16px;transition:border-color .2s}
+.faq details[open]{border-color:var(--accent)}
+.faq summary{cursor:pointer;list-style:none;position:relative;padding:15px 26px 15px 0;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:2px;top:50%;width:8px;height:8px;
+  border-right:2px solid var(--accent-2);border-bottom:2px solid var(--accent-2);
+  transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.faq summary:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:8px}
+.faq p{margin:0;padding:0 0 15px;color:var(--muted);font-size:14px;line-height:1.5}
+.note{margin:18px 0 0;text-align:center;font-size:14px;line-height:1.5;color:var(--muted)}
+.left{display:block;margin-top:4px;font-size:13px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.docs{margin-top:32px;text-align:left}
+.doc{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:15px 16px;
+  border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);
+  font-weight:600;text-decoration:none;transition:border-color .2s}
+.doc::after{content:"";width:8px;height:8px;border-right:2px solid var(--accent-2);border-top:2px solid var(--accent-2);
+  transform:rotate(45deg);margin-right:3px}
+.doc:active{border-color:var(--accent)}
+.doc:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.note a{color:var(--accent-2)}
+button.doc{font:inherit;font-weight:600;width:100%;text-align:left;cursor:pointer}
+.doc-body h1{font-family:"Unbounded",system-ui,sans-serif;font-weight:700;font-size:22px;line-height:1.25;margin:0 0 14px}
+.doc-body h2{font-family:"Unbounded",system-ui,sans-serif;font-weight:500;font-size:16px;margin:26px 0 10px}
+.doc-body p{margin:0 0 12px;color:var(--muted);font-size:15px;line-height:1.6}
+.doc-body ul{margin:0 0 12px;padding-left:20px;color:var(--muted);font-size:15px;line-height:1.6}
+.doc-body li{margin-bottom:6px}
+.support{line-height:1.8}
+.support{margin:28px 0 0;text-align:center;color:var(--muted);font-size:14px}
+.support a{color:var(--accent-2);font-weight:600;text-decoration:none}
+.support a:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:4px}
+.share{all:unset;cursor:pointer;display:block;margin:28px auto 0;padding:13px 22px;border-radius:14px;
+  border:1.5px solid var(--accent);background:rgba(139,92,246,.12);color:var(--accent-2);font-weight:600;text-align:center}
+.share:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.bar-note{margin:8px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.plan{position:relative;overflow:hidden}
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.32);transform:scale(0);pointer-events:none;
+  animation:rp .6s ease-out forwards}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.o1,.o2{transform:translateY(calc(var(--sy,0) * -0.12px))}
+.back{all:unset;cursor:pointer;display:inline-block;margin-bottom:16px;color:var(--muted);font-size:14px}
+.back:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:6px}
+.bar{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.bar-in{max-width:480px;margin:0 auto}
+.pay{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;padding:16px;border-radius:16px;
+  font-weight:600;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--accent),#a855f7);
+  box-shadow:0 8px 28px rgba(139,92,246,.5);transition:opacity .15s,transform .15s}
+.pay:active{transform:scale(.985)}
+.pay:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pay[disabled]{opacity:.55;cursor:default}
+.pay{position:relative;overflow:hidden}
+.pay::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-20deg);
+  animation:sheen 3.6s ease-in-out infinite}
+.pay[disabled]::after{animation:none;display:none}
+@keyframes sheen{0%,55%{left:-60%}100%{left:140%}}
+.err{color:var(--err);text-align:center;font-size:14px;min-height:20px;margin:0 0 8px}
+.status{text-align:center;padding-top:15vh}
+.status .big{font-size:56px;margin-bottom:12px}
+.status p{color:var(--muted);line-height:1.5;margin:8px 0 24px}
+.spin{width:44px;height:44px;margin:0 auto 20px;border-radius:50%;border:4px solid var(--line);
+  border-top-color:var(--accent-2);animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fx" aria-hidden="true">
+  <div class="orb o1"></div><div class="orb o2"></div>
+  <svg class="bolt" style="left:6px;top:90px" viewBox="0 0 60 120"><path d="M40 0L14 58h18L18 120l34-76H33z"/></svg>
+  <svg class="bolt" style="right:8px;top:46%;transform:scaleX(-1) scale(.8)" viewBox="0 0 60 120"><path d="M40 0L14 58h18L18 120l34-76H33z"/></svg>
+  <i class="cube" style="--r:12deg;width:26px;height:26px;right:34px;top:130px"></i>
+  <i class="cube" style="--r:-18deg;width:18px;height:18px;left:42px;top:38%;animation-delay:-3s"></i>
+  <i class="cube" style="--r:25deg;width:34px;height:34px;right:22px;top:58%;animation-delay:-5s"></i>
+  <i class="cube" style="--r:-8deg;width:22px;height:22px;left:26px;top:78%;animation-delay:-2s"></i>
+</div>
+<main>
+  <!-- Приветственный экран -->
+  <section id="view-home" class="hero">
+    <div class="hero-art"><i class="ring"></i><i class="ring r2"></i><img id="hero-logo" class="hero-logo" alt="" width="116" height="116"></div>
+    <h1 id="home-title">Петух VPN</h1>
+    <p class="sub">Сайты и приложения открываются даже там, где обычный интернет ограничен. Подключаешься за минуту, дальше всё работает само.</p>
+    <div class="promo" id="promo" hidden></div>
+    <ul class="feats">
+      <li><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></i><b>Обход белых списков</b><span>Нужные сервисы доступны, даже когда мобильный интернет урезан.</span></li>
+      <li><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg></i><b>Стабильное соединение</b><span>Подходит для игр, видео и звонков.</span></li>
+      <li><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="10" rx="2"/><path d="M8 19h3"/><rect x="17.5" y="9" width="3.5" height="10" rx="1.5"/></svg></i><b>Все устройства</b><span>iPhone, Android, Windows и macOS.</span></li>
+      <li><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.5 7.2L4 20l1-4.5A8 8 0 1121 12z"/></svg></i><b>Поддержка в Telegram</b><span>Не получилось подключиться? Напиши нам, поможем.</span></li>
+    </ul>
+    <h2 class="h2">Как начать</h2>
+    <ol class="steps">
+      <li>Выбери тариф и оплати</li>
+      <li>Получи ключ в чате с ботом</li>
+      <li>Вставь его в приложение и включи</li>
+    </ol>
+    <h2 class="h2 faq-h">Частые вопросы</h2>
+    <div class="faq">
+      <details><summary>Что такое белые списки?</summary><p>Это режим, при котором мобильный интернет открывает только заранее разрешённые сайты. VPN помогает пользоваться остальными сервисами.</p></details>
+      <details><summary>Как получить ключ?</summary><p>После оплаты бот сразу отправляет ключ в чат. Вставь его в приложение для подключения и включи VPN.</p></details>
+      <details><summary>Будет ли автоматическое списание?</summary><p>Нет. Оплата разовая. Когда срок закончится, подписку можно продлить самому.</p></details>
+      <details><summary>Ключ не пришёл. Что делать?</summary><p>Напиши в поддержку @PE2X_VPNbot и укажи время оплаты, мы разберёмся.</p></details>
+    </div>
+    <button class="share" id="share" type="button">Рассказать другу</button>
+    <section class="docs" aria-label="Документы">
+      <h2 class="h2">Документы</h2>
+      <button class="doc" type="button" data-doc="offer">Публичная оферта</button>
+      <button class="doc" type="button" data-doc="policy">Политика конфиденциальности</button>
+    </section>
+    <p class="support">Поддержка: <a id="support" href="https://t.me/PE2X_VPNbot">@PE2X_VPNbot</a><br>Почта: <a href="mailto:petyhvpnpodderzka@gmail.com">petyhvpnpodderzka@gmail.com</a></p>
+  </section>
+
+  <!-- Экран выбора тарифа -->
+  <section id="view-select" hidden>
+    <button class="back" id="back" type="button">‹ Назад</button>
+    <div class="brand"><img class="logo" alt="" width="48" height="48" src="data:image/webp;base64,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"><b id="brand-name">Петух VPN</b></div>
+    <h1>Выбери тариф</h1>
+    <p class="sub">Оплата один раз, без автосписаний. Ключ придёт в чат с ботом сразу после оплаты.</p>
+    <div class="plans" id="plans" role="radiogroup" aria-label="Тариф"></div>
+    <p class="note">Оплата проходит на странице платёжного сервиса. Ключ придёт в чат с ботом сразу после подтверждения.</p>
+    <p class="note">Нажимая «Оплатить», вы принимаете <a href="#" data-doc="offer">публичную оферту</a> и <a href="#" data-doc="policy">политику конфиденциальности</a>.</p>
+    <ul class="perks">
+      <li>Без ограничения скорости и трафика</li>
+      <li>Работает на телефоне и компьютере</li>
+      <li>Поддержка в Telegram</li>
+    </ul>
+    <p class="support">Нужна помощь? <a href="https://t.me/PE2X_VPNbot">@PE2X_VPNbot</a><br>Почта: <a href="mailto:petyhvpnpodderzka@gmail.com">petyhvpnpodderzka@gmail.com</a></p>
+  </section>
+
+  <!-- Экран документа -->
+  <section id="view-doc" hidden>
+    <button class="back" id="doc-back" type="button">‹ Назад</button>
+    <article class="doc-body" id="doc-body"></article>
+  </section>
+
+  <!-- Экран проверки оплаты -->
+  <section id="view-status" class="status" hidden>
+    <div id="status-icon" class="spin"></div>
+    <h1 id="status-title">Проверяем оплату…</h1>
+    <p id="status-text">Это занимает несколько секунд. Не закрывай приложение.</p>
+    <p class="support" id="status-support" style="margin:0 0 24px" hidden>Проблема с оплатой? Напиши <a href="https://t.me/PE2X_VPNbot">@PE2X_VPNbot</a></p>
+    <div class="bar-in"><button class="pay" id="status-btn" hidden>Готово</button></div>
+  </section>
+</main>
+
+<div class="bar" id="bar-home">
+  <div class="bar-in">
+    <button class="pay" id="buy">Купить подписку</button>
+    <p class="bar-note" id="bar-note"></p>
+  </div>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <p class="err" id="err" role="alert"></p>
+    <button class="pay" id="pay">Оплатить</button>
+  </div>
+</div>
+
+<script type="text/plain" id="doc-offer">
+ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ
+## 1. Общие положения
+1.1. Настоящая оферта (далее — «Договор») регулирует отношения между Исполнителем и Заказчиком в связи с предоставлением Исполнителем цифровых товаров и/или услуг посредством онлайн-сервиса (далее — «Сервис»).
+1.2. Использование Сервиса, регистрация, оформление заказа, оплата услуг или получение доступа к цифровым материалам означают полное и безоговорочное принятие Заказчиком условий настоящего Договора.
+1.3. В случае несогласия с условиями Договора Заказчик обязан прекратить использование Сервиса.
+## 2. Предмет договора
+2.1. В соответствии с условиями настоящего Договора Исполнитель принимает на себя обязательство по предоставлению Заказчику цифровых товаров и/или услуг, а Заказчик обязуется принять указанные товары и услуги и произвести их оплату в порядке и на условиях, определённых настоящей офертой.
+2.2. Доступ к услугам и цифровым товарам обеспечивается посредством программных, технических и информационных средств Сервиса.
+2.3. Конкретный состав, стоимость, срок действия и условия предоставления соответствующего товара или услуги указываются в Сервисе до момента оплаты.
+## 3. Порядок предоставления услуг
+3.1. После успешной оплаты Заказчику предоставляется доступ к приобретённому товару или услуге в порядке, предусмотренном Сервисом.
+3.2. Заказчик самостоятельно обеспечивает наличие необходимых технических средств и доступа к сети Интернет.
+3.3. Срок предоставления доступа определяется условиями соответствующего тарифа или заказа.
+## 4. Оплата и возвраты
+4.1. Стоимость товаров и услуг определяется тарифами, опубликованными в Сервисе на момент оформления заказа.
+4.2. Оплата производится посредством доступных в Сервисе платёжных инструментов.
+4.3. Возврат денежных средств осуществляется в соответствии с применимым законодательством и условиями соответствующего товара или услуги.
+4.4. При возникновении технической проблемы Заказчик вправе обратиться в службу поддержки для проверки обстоятельств и решения вопроса о восстановлении доступа или возврате денежных средств в предусмотренных случаях.
+## 5. Права и обязанности Заказчика
+5.1. Заказчик обязуется использовать Сервис исключительно законным способом и соблюдать условия настоящего Договора.
+5.2. Запрещается использовать Сервис для мошенничества, нарушения законодательства, распространения вредоносного программного обеспечения, нарушения прав третьих лиц или иных противоправных действий.
+5.3. Заказчик несёт ответственность за достоверность предоставляемой им информации и законность своих действий при использовании Сервиса.
+## 6. Интеллектуальная собственность
+6.1. Материалы, размещённые в Сервисе, охраняются законодательством об интеллектуальной собственности.
+6.2. Приобретение товара или услуги не означает передачу Заказчику исключительных прав на соответствующие материалы.
+6.3. Копирование, перепродажа, распространение, публикация и передача материалов третьим лицам запрещены, если иное прямо не предусмотрено условиями конкретного товара или законодательством.
+## 7. Права Исполнителя
+7.1. Исполнитель вправе временно ограничить работу Сервиса для проведения технических работ, обновлений или устранения неисправностей.
+7.2. Исполнитель вправе ограничить или прекратить доступ Заказчика к Сервису при нарушении настоящего Договора или применимого законодательства.
+7.3. Исполнитель вправе изменять функциональность Сервиса, условия тарифов и настоящий Договор с публикацией актуальной редакции в Сервисе.
+## 8. Ответственность
+8.1. Исполнитель не гарантирует бесперебойную работу Сервиса и достижение Заказчиком какого-либо конкретного результата, если такой результат прямо не предусмотрен условиями приобретённой услуги.
+8.2. Исполнитель не несёт ответственности за сбои, вызванные действиями третьих лиц, операторов связи, платёжных систем, техническими неисправностями или иными обстоятельствами, находящимися вне разумного контроля Исполнителя.
+8.3. Заказчик самостоятельно несёт ответственность за использование предоставленных товаров, материалов и услуг.
+## 9. Конфиденциальность
+9.1. Обработка персональных данных осуществляется в соответствии с отдельной Политикой конфиденциальности.
+9.2. Исполнитель принимает разумные технические и организационные меры для защиты информации Пользователей.
+## 10. Заключительные положения
+10.1. Актуальная редакция настоящего Договора публикуется в Сервисе.
+10.2. Продолжение использования Сервиса после публикации новой редакции означает принятие её условий в той мере, в какой это допускается применимым законодательством.
+10.3. По вопросам использования Сервиса Заказчик может обратиться в службу поддержки по указанным в Сервисе контактным данным.
+</script>
+<script type="text/plain" id="doc-policy">
+## 1. Общие положения
+1.1. Настоящая Политика конфиденциальности определяет порядок сбора, обработки, хранения и защиты персональных данных Пользователей онлайн-сервиса (далее — «Сервис»).
+1.2. Обработка персональных данных Пользователей осуществляется в соответствии с настоящей Политикой и применимым законодательством.
+1.3. Используя Сервис, Пользователь подтверждает, что ознакомился с настоящей Политикой.
+## 2. Обрабатываемые данные
+2.1. В зависимости от используемого функционала Оператор может обрабатывать:
+- имя и контактные данные;
+- идентификаторы учётной записи;
+- адрес электронной почты и номер телефона, если они предоставлены;
+- сведения о заказах и подписках;
+- сведения о платежах и их статусе;
+- технические данные устройства и подключения;
+- информацию, предоставленную Пользователем при обращении в поддержку.
+2.2. Оператор не запрашивает пароли, платёжные коды и иные конфиденциальные данные, если их предоставление не требуется соответствующим официальным сервисом.
+## 3. Цели обработки
+3.1. Персональные данные обрабатываются для:
+- предоставления товаров и услуг;
+- регистрации и идентификации Пользователя;
+- обработки платежей;
+- управления заказами и подписками;
+- предоставления технической поддержки;
+- обеспечения безопасности Сервиса;
+- предотвращения мошенничества и злоупотреблений;
+- улучшения работы Сервиса;
+- выполнения требований законодательства.
+## 4. Основания обработки
+4.1. Обработка персональных данных осуществляется на основании согласия Пользователя, необходимости исполнения договора, выполнения требований законодательства, а также иных законных оснований, предусмотренных применимым законодательством.
+## 5. Передача данных третьим лицам
+5.1. Оператор не продаёт персональные данные Пользователей третьим лицам.
+5.2. Данные могут передаваться платёжным, техническим, информационным и иным поставщикам услуг в объёме, необходимом для функционирования Сервиса.
+5.3. Передача данных государственным органам осуществляется исключительно в случаях и порядке, предусмотренных применимым законодательством.
+## 6. Платёжные данные
+6.1. Обработка банковских карт и иных платёжных реквизитов может осуществляться непосредственно сторонним платёжным провайдером.
+6.2. Если иное не предусмотрено используемой платёжной инфраструктурой, Оператор не хранит полные реквизиты банковских карт Пользователей.
+## 7. Хранение и защита данных
+7.1. Персональные данные хранятся только в течение периода, необходимого для достижения целей обработки, либо в течение срока, установленного законодательством.
+7.2. Оператор принимает разумные технические и организационные меры для защиты данных от утраты, изменения, раскрытия и несанкционированного доступа.
+7.3. После достижения целей обработки данные могут быть удалены или обезличены, если их дальнейшее хранение не требуется законодательством.
+## 8. Права Пользователя
+8.1. В предусмотренных законом случаях Пользователь вправе запросить доступ к своим персональным данным, их изменение или удаление, а также воспользоваться иными предусмотренными законодательством правами.
+8.2. Для реализации своих прав Пользователь может обратиться к Оператору по указанным в Сервисе контактным данным.
+## 9. Изменение Политики
+9.1. Оператор вправе изменять настоящую Политику в связи с изменением законодательства, функциональности Сервиса или порядка обработки данных.
+9.2. Актуальная редакция Политики публикуется в Сервисе.
+## 10. Контактная информация
+10.1. По вопросам использования Сервиса Заказчик может обратиться в службу поддержки по указанным в Сервисе контактным данным.
+</script>
+
+<script>
+/* ===== НАСТРОЙКИ: поменяй под себя ===== */
+const CONFIG = {
+  brand: "Петух VPN",
+  api: "https://ТВОЙ-СЕРВЕР.example.com",   // адрес твоего сервера (без / в конце)
+  currency: "₽",
+  tariffs: [
+    // price: цена со скидкой, oldPrice: цена до скидки (процент считается сам)
+    { id: "30d",  days: 30,  price: 80,  oldPrice: 100, tag: "" },
+    { id: "90d",  days: 90,  price: 200, oldPrice: 250, tag: "Выгоднее" },
+    { id: "180d", days: 180, price: 360, oldPrice: 450, tag: "Лучшая цена" }
+  ],
+  defaultId: "30d",
+  promoUntil: ""   // конец акции, например "2026-12-20T23:59:00+03:00" (пусто = без таймера)
+};
+/* ======================================= */
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#13071f"); tg.setBackgroundColor("#13071f"); } catch (e) {} }
+
+const $ = (id) => document.getElementById(id);
+let selected = CONFIG.defaultId;
+try {
+  const saved = localStorage.getItem("tariff");
+  if (CONFIG.tariffs.some((t) => t.id === saved)) selected = saved;
+} catch (e) {}
+
+$("brand-name").textContent = CONFIG.brand;
+document.title = CONFIG.brand;
+
+function daysWord(n) {
+  const a = n % 100, b = n % 10;
+  if (a > 10 && a < 20) return "дней";
+  if (b === 1) return "день";
+  if (b > 1 && b < 5) return "дня";
+  return "дней";
+}
+
+function renderPlans() {
+  const box = $("plans");
+  box.innerHTML = "";
+  CONFIG.tariffs.forEach((t) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "plan";
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", String(t.id === selected));
+    const perDay = (t.price / t.days).toFixed(1).replace(".", ",");
+    b.innerHTML =
+      '<span class="dot"></span>' +
+      '<span class="info"><div class="days">' + t.days + " " + daysWord(t.days) +
+      (t.tag ? '<span class="tag">' + t.tag + "</span>" : "") +
+      '</div><div class="per">' + perDay + " " + CONFIG.currency + " в день</div></span>" +
+      '<span class="price-col">' +
+      (t.oldPrice && t.oldPrice > t.price
+        ? '<span class="old"><span class="off">−' + Math.round((1 - t.price / t.oldPrice) * 100) +
+          '%</span><s>' + t.oldPrice + " " + CONFIG.currency + "</s></span>"
+        : "") +
+      '<span class="price">' + t.price + " " + CONFIG.currency + "</span></span>";
+    b.addEventListener("click", () => {
+      selected = t.id;
+      try { localStorage.setItem("tariff", t.id); } catch (e) {}
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      renderPlans();
+      updatePayLabel();
+    });
+    box.appendChild(b);
+  });
+}
+
+function updatePayLabel() {
+  const t = CONFIG.tariffs.find((x) => x.id === selected);
+  $("pay").textContent = "Оплатить " + t.price + " " + CONFIG.currency;
+}
+
+function showError(msg) { $("err").textContent = msg || ""; }
+
+async function startPayment() {
+  showError("");
+  const btn = $("pay");
+  btn.disabled = true;
+  btn.textContent = "Создаём счёт…";
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(CONFIG.api + "/pay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tariff: selected, initData: tg ? tg.initData : "" }),
+      signal: ctl.signal
+    });
+    clearTimeout(timer);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const data = await r.json();
+    if (!data.url || !data.order_id) throw new Error("bad response");
+    try { localStorage.setItem("order_id", data.order_id); } catch (e) {}
+    window.location.href = data.url;          // оплата открывается внутри Mini App
+  } catch (e) {
+    showError(navigator.onLine ? "Не удалось создать счёт. Попробуй ещё раз." : "Нет интернета. Проверь соединение и повтори.");
+    btn.disabled = false;
+    updatePayLabel();
+  }
+}
+
+/* ===== Проверка статуса после возврата с оплаты ===== */
+function showStatus(kind, title, text) {
+  $("view-home").hidden = true;
+  $("bar-home").hidden = true;
+  $("view-select").hidden = true;
+  $("bar").hidden = true;
+  try { tg.BackButton.hide(); } catch (e) {}
+  $("view-status").hidden = false;
+  const icon = $("status-icon");
+  icon.className = kind === "wait" ? "spin" : "big";
+  icon.textContent = kind === "ok" ? "✅" : kind === "fail" ? "⚠️" : "";
+  $("status-title").textContent = title;
+  $("status-text").textContent = text;
+  $("status-support").hidden = kind !== "fail";
+  const sb = $("status-btn");
+  sb.hidden = kind === "wait";
+  sb.textContent = kind === "ok" ? "Открыть чат с ботом" : "Вернуться к тарифам";
+  sb.onclick = () => {
+    if (kind === "ok") { if (tg) tg.close(); else window.location.href = location.pathname; }
+    else window.location.href = location.pathname + "?view=tariffs";
+  };
+}
+
+async function pollStatus(orderId) {
+  showStatus("wait", "Проверяем оплату…", "Это занимает несколько секунд. Не закрывай приложение.");
+  for (let i = 0; i < 60; i++) {
+    try {
+      const r = await fetch(CONFIG.api + "/order/status?order_id=" + encodeURIComponent(orderId));
+      const d = await r.json();
+      if (d.status === "paid") {
+        try { localStorage.removeItem("order_id"); } catch (e) {}
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        confetti();
+        return showStatus("ok", "Оплата прошла", "Ключ уже в чате с ботом. Если его нет, напиши в поддержку.");
+      }
+      if (d.status === "failed") {
+        return showStatus("fail", "Оплата не прошла", "Деньги не списаны. Можно выбрать тариф и попробовать снова.");
+      }
+    } catch (e) {}
+    await new Promise((res) => setTimeout(res, 3000));
+  }
+  showStatus("fail", "Оплата ещё не подтверждена", "Если деньги списались, ключ придёт в чат с ботом в течение нескольких минут.");
+}
+
+/* ===== Старт ===== */
+renderPlans();
+updatePayLabel();
+$("pay").addEventListener("click", startPayment);
+
+/* ===== Приветственный экран и переходы ===== */
+$("hero-logo").src = document.querySelector("#view-select .logo").src;
+$("home-title").textContent = CONFIG.brand + " — лучший сервис с обходом белых списков";
+
+const maxOff = Math.max(0, ...CONFIG.tariffs.map((t) =>
+  t.oldPrice && t.oldPrice > t.price ? Math.round((1 - t.price / t.oldPrice) * 100) : 0));
+if (maxOff > 0) {
+  $("promo").innerHTML = "Скидка −" + maxOff + '% на все тарифы в честь открытия<span class="left" id="left"></span>';
+  $("promo").hidden = false;
+  const end = CONFIG.promoUntil ? new Date(CONFIG.promoUntil).getTime() : 0;
+  if (end > Date.now()) {
+    const p2 = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const ms = end - Date.now();
+      if (ms <= 0) { $("left").textContent = ""; clearInterval(iv); return; }
+      const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24;
+      $("left").textContent = "Осталось " + (d ? d + " д " : "") + p2(h) + ":" + p2(Math.floor(ms / 60000) % 60) + ":" + p2(Math.floor(ms / 1000) % 60);
+    };
+    const iv = setInterval(tick, 1000);
+    tick();
+  }
+}
+
+function showHome() {
+  $("view-doc").hidden = true;
+  $("view-select").hidden = true;
+  $("bar").hidden = true;
+  $("view-home").hidden = false;
+  $("bar-home").hidden = false;
+  try { tg.BackButton.hide(); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+function showSelect() {
+  $("view-doc").hidden = true;
+  goBack = showHome;
+  $("view-home").hidden = true;
+  $("bar-home").hidden = true;
+  $("view-select").hidden = false;
+  $("bar").hidden = false;
+  try { tg.BackButton.show(); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('a[href="https://t.me/PE2X_VPNbot"]').forEach((a) => a.addEventListener("click", (e) => {
+  if (tg && tg.openTelegramLink) { e.preventDefault(); tg.openTelegramLink("https://t.me/PE2X_VPNbot"); }
+}));
+const DOC_TITLES = { offer: "Публичная оферта", policy: "Политика конфиденциальности" };
+function openDoc(id) {
+  goBack = $("view-select").hidden ? showHome : showSelect;
+  const body = $("doc-body");
+  body.textContent = "";
+  const h = document.createElement("h1");
+  h.textContent = DOC_TITLES[id];
+  body.appendChild(h);
+  let ul = null;
+  $("doc-" + id).textContent.trim().split("\n").forEach((line) => {
+    line = line.trim();
+    if (!line) return;
+    if (line.startsWith("- ")) {
+      if (!ul) { ul = document.createElement("ul"); body.appendChild(ul); }
+      const li = document.createElement("li");
+      li.textContent = line.slice(2);
+      ul.appendChild(li);
+      return;
+    }
+    ul = null;
+    const el = document.createElement(line.startsWith("## ") ? "h2" : "p");
+    el.textContent = line.replace(/^## /, "");
+    body.appendChild(el);
+  });
+  $("view-home").hidden = true; $("bar-home").hidden = true;
+  $("view-select").hidden = true; $("bar").hidden = true;
+  $("view-doc").hidden = false;
+  try { tg.BackButton.show(); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-doc]").forEach((el) => el.addEventListener("click", (e) => {
+  e.preventDefault();
+  openDoc(el.dataset.doc);
+}));
+$("buy").addEventListener("click", () => {
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+  showSelect();
+});
+
+/* ===== Эффекты ===== */
+const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (!calm) {   // мерцающие звёзды на фоне
+  const fx = document.querySelector(".fx");
+  for (let i = 0; i < 16; i++) {
+    const st = document.createElement("i");
+    st.className = "star";
+    st.style.cssText = "left:" + (Math.random() * 100).toFixed(1) + "%;top:" + (Math.random() * 100).toFixed(1) +
+      "%;animation-delay:-" + (Math.random() * 3).toFixed(1) + "s;animation-duration:" + (2.5 + Math.random() * 2.5).toFixed(1) + "s";
+    fx.appendChild(st);
+  }
+}
+
+if (!calm && "IntersectionObserver" in window) {   // плавное появление блоков
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll(".feats li, .steps li, .h2, .promo, .faq details, .doc, .support").forEach((el, i) => {
+    el.classList.add("rv");
+    el.style.transitionDelay = (i % 4) * 90 + "ms";
+    io.observe(el);
+  });
+}
+
+$("bar-note").textContent = "Подписка от " + Math.min(...CONFIG.tariffs.map((t) => t.price)) + " " +
+  CONFIG.currency + ", оплата без автосписаний";
+
+$("share").addEventListener("click", () => {
+  const url = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/PE2X_VPNbot") +
+    "&text=" + encodeURIComponent(CONFIG.brand + " — VPN с обходом белых списков");
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+});
+
+document.querySelectorAll(".faq details").forEach((d) => d.addEventListener("toggle", () => {
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+}));
+
+if (!calm) {   // волна при нажатии и лёгкий параллакс фона
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".pay,.plan");
+    if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+    const i = document.createElement("i");
+    i.className = "rp";
+    i.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - r.left - d / 2) + "px;top:" + (e.clientY - r.top - d / 2) + "px";
+    b.appendChild(i);
+    setTimeout(() => i.remove(), 650);
+  });
+  let busy = false;
+  window.addEventListener("scroll", () => {
+    if (busy) return;
+    busy = true;
+    requestAnimationFrame(() => { document.documentElement.style.setProperty("--sy", window.scrollY); busy = false; });
+  }, { passive: true });
+}
+
+function confetti() {   // конфетти после успешной оплаты
+  if (calm) return;
+  const cols = ["#8b5cf6", "#c084fc", "#a855f7", "#e9d5ff", "#f0abfc"];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement("i");
+    c.className = "cf";
+    c.style.cssText = "left:" + (Math.random() * 100).toFixed(1) + "vw;background:" + cols[i % cols.length] +
+      ";--x:" + ((Math.random() - 0.5) * 160).toFixed(0) + "px;--rot:" + (Math.random() * 720).toFixed(0) +
+      "deg;--d:" + (2 + Math.random() * 1.8).toFixed(1) + "s;animation-delay:" + (Math.random() * 0.6).toFixed(2) + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+$("back").addEventListener("click", showHome);
+let goBack = showHome;
+try { tg.BackButton.onClick(() => goBack()); } catch (e) {}
+$("doc-back").addEventListener("click", () => goBack());
+
+const params = new URLSearchParams(location.search);
+let orderId = null;
+try { orderId = localStorage.getItem("order_id"); } catch (e) {}
+if (params.get("pay") === "return" && orderId) pollStatus(orderId);
+else if (params.get("pay") === "failed") showStatus("fail", "Оплата отменена", "Деньги не списаны. Можно выбрать тариф и попробовать снова.");
+else if (params.get("view") === "tariffs") showSelect();
+</script>
+</body>
+</html>
